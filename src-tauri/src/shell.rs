@@ -41,11 +41,12 @@ pub fn is_app_window(label: &str) -> bool {
 pub const TITLE_BAR: tauri::TitleBarStyle = tauri::TitleBarStyle::Transparent;
 
 /// The commands remote content (the current server's origin only) may call.
-pub const BRIDGE_PERMISSIONS: [&str; 4] = [
+pub const BRIDGE_PERMISSIONS: [&str; 5] = [
     "allow-brainitive-notify",
     "allow-brainitive-set-badge",
     "allow-brainitive-open-external",
     "allow-brainitive-sign-out",
+    "allow-brainitive-quick-look",
 ];
 
 /// The platform's default user agent + ` BrainitiveDesktop/<version>` (+ ` (MSStore)` in the

@@ -33,8 +33,8 @@ model download, no audio retention), BRAI-373 (auto-updates: signed bundles, cha
 **Remote content (the server's pages in the main webview)** can:
 - run in the main webview only while the main frame is on the **current server's origin**
   (exact scheme + host + port);
-- call exactly four commands — `brainitive_notify`, `brainitive_set_badge`,
-  `brainitive_open_external`, `brainitive_sign_out` — through a runtime capability for that origin
+- call exactly five commands — `brainitive_notify`, `brainitive_set_badge`,
+  `brainitive_open_external`, `brainitive_sign_out`, `brainitive_quick_look` — through a runtime capability for that origin
   (`shell::allow_bridge_for`, `remote.urls = ["<origin>/*"]`, **webviews** `main` + `app-*` — the
   tabs, by webview label, never by window: the main window also holds the bundled top bar —,
   `local: false`). Each command checks again that the caller is an **app window** (`main` or
@@ -42,6 +42,11 @@ model download, no audio retention), BRAI-373 (auto-updates: signed bundles, cha
   (after "Switch server" the old origin's capability still exists, the check rejects it).
   Notify / badge from an `app-<n>` window are accepted but ignored (the main window already
   reports them);
+- show a file in Quick Look (`brainitive_quick_look`, macOS, BRAI-467): only a URL on the current
+  origin; Rust loads it with that tab's cookies (reqwest drops them on a cross-host redirect;
+  redirects follow `api::redirect_refusal`), ≤ 200 MB, 20 per minute, into
+  `<app cache>/quicklook/<id>/` (private folder, quarantined, only the latest kept, cleared at
+  start); the name is cleaned like a download's;
 - open `http`, `https` and `mailto` links in the system browser / mail client (validated in Rust,
   ≤ 10 per minute, BRAI-377).
 

@@ -35,6 +35,7 @@ fn main() {
         "brainitive_notify",
         "brainitive_set_badge",
         "brainitive_open_external",
+        "brainitive_quick_look",
         "brainitive_sign_out",
         // the Settings window (capabilities/settings.json)
         "settings_get",

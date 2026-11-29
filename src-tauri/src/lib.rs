@@ -30,6 +30,7 @@ pub mod prefs;
 pub mod private_fs;
 pub mod problem;
 pub mod queue;
+pub mod quicklook;
 pub mod reconnect;
 pub mod redact;
 pub mod secrets;
@@ -119,6 +120,7 @@ pub fn run() {
             bridge::brainitive_set_badge,
             bridge::brainitive_open_external,
             bridge::brainitive_sign_out,
+            bridge::brainitive_quick_look,
             prefs::settings_get,
             prefs::settings_open_account,
             prefs::settings_reset_zoom,
@@ -255,7 +257,10 @@ pub fn run() {
             updater::init(&handle);
             // a directory removal: off the setup path
             let cleaner = handle.clone();
-            tauri::async_runtime::spawn_blocking(move || downloads::clean_staging(&cleaner));
+            tauri::async_runtime::spawn_blocking(move || {
+                downloads::clean_staging(&cleaner);
+                quicklook::clean(&cleaner);
+            });
             startup::mark("menu, tray and shortcuts ready");
             if let Err(e) = hotkeys::apply(&handle) {
                 log::warn!("{e}");

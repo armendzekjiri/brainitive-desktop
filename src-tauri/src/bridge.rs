@@ -1,7 +1,8 @@
 //! The four commands the web app may call (`resources/js/lib/desktop.ts` in the app repo,
 //! `window.__TAURI_INTERNALS__.invoke(cmd, args)`):
 //! `brainitive_notify {title, body, url?}`, `brainitive_set_badge {count}`,
-//! `brainitive_open_external {url}`, `brainitive_sign_out {}` (after the web "Sign out").
+//! `brainitive_open_external {url}`, `brainitive_sign_out {}` (after the web "Sign out"),
+//! `brainitive_quick_look {url, name?}` (a file of the server in Quick Look, macOS).
 //!
 //! Two locks: the runtime capability lets only the current server's origin reach them, and
 //! every command checks again that the calling webview is an app window (main / `app-<n>`) on
@@ -124,6 +125,33 @@ pub async fn brainitive_sign_out(app: AppHandle, webview: Webview) -> Result<(),
     ensure_current_server(&app, &webview)?;
     crate::flows::sign_out(&app).await;
     Ok(())
+}
+
+/// Quick Look previews per minute: a page must not flood the cache or the panel.
+const QUICK_LOOK_PER_MINUTE: usize = 20;
+static QUICK_LOOK_TIMES: std::sync::Mutex<std::collections::VecDeque<Instant>> =
+    std::sync::Mutex::new(std::collections::VecDeque::new());
+
+/// "Preview" of a file of the current server in the system's Quick Look panel (macOS, BRAI-467).
+/// `false`: not available here, the web app shows its own viewer.
+#[tauri::command]
+pub async fn brainitive_quick_look(
+    app: AppHandle,
+    webview: Webview,
+    url: String,
+    name: Option<String>,
+) -> Result<bool, String> {
+    let origin = ensure_current_server(&app, &webview)?;
+    let url = crate::quicklook::file_url(&origin, &url).ok_or("only files of this server")?;
+    let allowed = QUICK_LOOK_TIMES
+        .lock()
+        .map(|mut times| allow_rate(&mut times, Instant::now(), QUICK_LOOK_PER_MINUTE))
+        .unwrap_or(false);
+    if !allowed {
+        return Err("rate limited".into());
+    }
+    let name = crate::quicklook::preview_name(name.as_deref(), &url);
+    crate::quicklook::preview(&app, &webview, url, name).await
 }
 
 /// A native notification; a click focuses the app and opens `target` (a page of the server).

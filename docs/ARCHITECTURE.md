@@ -478,6 +478,19 @@ cleaned (`clean_query`: no control characters, ≤ 200) and kept in memory for �
 (3 s timeout) and the field shows "Not found". Windows / Linux: `window.find(json, …)` via `eval`
 (no result). The private `_findString…` / `_usePlatformFindUI` SPI is deliberately not used.
 
+## Quick Look (macOS, BRAI-467)
+
+The web app's "Preview" on a file (issue attachments, bookmark files; `desktop.quickLook` in the app
+repo) calls the bridge command `brainitive_quick_look {url, name?}` (`bridge.rs`: current-server
+check, own rate limit 20 / min) → `quicklook.rs`: `file_url` (exact current origin), `preview_name`
+(`downloads::clean_name`), fetch with `Webview::cookies_for_url` as the Cookie header (reqwest,
+`api::redirect_refusal` for redirects, ≤ `MAX_BYTES` 200 MB) → `<app cache>/quicklook/<id>/<name>`
+(`private_fs`, `mark_downloaded`) → main thread: `QLPreviewPanel sharedPreviewPanel` with a
+`BrainitiveQuickLookSource` data source (objc2 `define_class!`: one NSURL item; kept alive in a
+thread-local because the panel's `dataSource` is weak), `makeKeyAndOrderFront`. The panel is
+shown without a responder taking "preview panel control" (probed on macOS 27.2: no warning, the
+item shows). Windows / Linux answer `false`: the web app opens its own viewer.
+
 ## Glass sidebar (macOS, BRAI-467)
 
 The main window is `transparent` with `Effect::Sidebar` (`FollowsWindowActiveState`,
