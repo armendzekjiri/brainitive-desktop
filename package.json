@@ -1,7 +1,7 @@
 {
   "name": "brainitive-desktop",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {

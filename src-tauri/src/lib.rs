@@ -9,6 +9,7 @@ pub mod capture;
 pub mod commands;
 pub mod diagnostics;
 pub mod downloads;
+pub mod find;
 pub mod flows;
 pub mod hotkeys;
 pub mod keys;
@@ -29,6 +30,7 @@ pub mod prefs;
 pub mod private_fs;
 pub mod problem;
 pub mod queue;
+pub mod quicklook;
 pub mod reconnect;
 pub mod redact;
 pub mod secrets;
@@ -118,6 +120,7 @@ pub fn run() {
             bridge::brainitive_set_badge,
             bridge::brainitive_open_external,
             bridge::brainitive_sign_out,
+            bridge::brainitive_quick_look,
             prefs::settings_get,
             prefs::settings_open_account,
             prefs::settings_reset_zoom,
@@ -198,6 +201,7 @@ pub fn run() {
             tabs::topbar_new_tab,
             tabs::topbar_move,
             tabs::topbar_nav,
+            find::topbar_find,
             tabs::topbar_menu,
             tabs::topbar_window,
         ])
@@ -253,7 +257,10 @@ pub fn run() {
             updater::init(&handle);
             // a directory removal: off the setup path
             let cleaner = handle.clone();
-            tauri::async_runtime::spawn_blocking(move || downloads::clean_staging(&cleaner));
+            tauri::async_runtime::spawn_blocking(move || {
+                downloads::clean_staging(&cleaner);
+                quicklook::clean(&cleaner);
+            });
             startup::mark("menu, tray and shortcuts ready");
             if let Err(e) = hotkeys::apply(&handle) {
                 log::warn!("{e}");
@@ -305,13 +312,9 @@ pub fn run() {
         }
         RunEvent::WindowEvent {
             label,
-            event: WindowEvent::Focused(focused),
+            event: WindowEvent::Focused(false),
             ..
-        } => {
-            if !focused {
-                popup::on_focus_lost(app, &label);
-            }
-        }
+        } => popup::on_focus_lost(app, &label),
         // the top bar and the tabs follow the window's size; the bar shows maximize / restore
         RunEvent::WindowEvent {
             label,

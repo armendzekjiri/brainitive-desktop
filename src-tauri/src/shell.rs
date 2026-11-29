@@ -41,11 +41,12 @@ pub fn is_app_window(label: &str) -> bool {
 pub const TITLE_BAR: tauri::TitleBarStyle = tauri::TitleBarStyle::Transparent;
 
 /// The commands remote content (the current server's origin only) may call.
-pub const BRIDGE_PERMISSIONS: [&str; 4] = [
+pub const BRIDGE_PERMISSIONS: [&str; 5] = [
     "allow-brainitive-notify",
     "allow-brainitive-set-badge",
     "allow-brainitive-open-external",
     "allow-brainitive-sign-out",
+    "allow-brainitive-quick-look",
 ];
 
 /// The platform's default user agent + ` BrainitiveDesktop/<version>` (+ ` (MSStore)` in the
@@ -61,9 +62,30 @@ pub fn user_agent() -> String {
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)"
     };
     format!(
-        "{base}{}",
+        "{base}{}{}",
+        GLASS_UA_MARK,
         crate::msstore::webview_ua_marker(APP_VERSION, crate::msstore::STORE_BUILD)
     )
+}
+
+/// macOS: the main window draws the system's sidebar material behind transparent tabs; this mark
+/// tells the web app (`lib/desktop.ts` → `html.desktop-glass`) to let its sidebar show it.
+#[cfg(target_os = "macos")]
+const GLASS_UA_MARK: &str = " BrainitiveGlass/1";
+#[cfg(not(target_os = "macos"))]
+const GLASS_UA_MARK: &str = "";
+
+/// The glass behind the main window's tabs (macOS): the sidebar material, dimmed while the
+/// window is inactive like Finder's.
+#[cfg(target_os = "macos")]
+fn glass_effects() -> tauri::utils::config::WindowEffectsConfig {
+    tauri::utils::config::WindowEffectsConfig {
+        effects: vec![tauri::window::Effect::Sidebar],
+        state: Some(tauri::window::EffectState::FollowsWindowActiveState),
+        radius: None,
+        color: None,
+        interactive: false,
+    }
 }
 
 /// Where the bundled screens are served from: this platform's one Tauri origin
@@ -333,7 +355,9 @@ fn build_main(app: &AppHandle, store: [u8; 16], url: WebviewUrl) -> tauri::Resul
     #[cfg(target_os = "macos")]
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
-        .hidden_title(true);
+        .hidden_title(true)
+        .transparent(true)
+        .effects(glass_effects());
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false).shadow(true);
     let window = builder.build()?;
@@ -371,9 +395,11 @@ fn dark_theme(window: &Window) -> bool {
 }
 
 /// What a tab paints before its page does: the web app's background, so a new tab never
-/// flashes white in dark mode.
+/// flashes white in dark mode. macOS: nothing — the window's glass shows until the page paints.
 fn page_color(dark: bool) -> tauri::window::Color {
-    if dark {
+    if cfg!(target_os = "macos") {
+        tauri::window::Color(0, 0, 0, 0)
+    } else if dark {
         tauri::window::Color(0x18, 0x21, 0x2a, 0xff)
     } else {
         tauri::window::Color(0xff, 0xff, 0xff, 0xff)
@@ -445,8 +471,9 @@ fn tab_builder(app: &AppHandle, label: &str, store: [u8; 16], url: WebviewUrl) -
         .on_document_title_changed(move |webview, title| tabs::on_title(&titles, webview.label(), title))
         .on_download(move |_webview, event| crate::downloads::on_download(&download, event));
 
+    // transparent: the window's glass shows through where the page has no background
     #[cfg(target_os = "macos")]
-    let builder = builder.data_store_identifier(store);
+    let builder = builder.data_store_identifier(store).transparent(true);
     #[cfg(not(target_os = "macos"))]
     let builder = builder.data_directory(webview_data_dir(app, &store)?);
     Ok(builder)
@@ -867,6 +894,8 @@ mod tests {
         };
         assert!(user_agent().ends_with(&marker), "{}", user_agent());
         assert!(user_agent().starts_with("Mozilla/5.0 ("));
+        // macOS only: the web app shows the glass sidebar (lib/desktop.ts)
+        assert_eq!(user_agent().contains(" BrainitiveGlass/1 "), cfg!(target_os = "macos"));
     }
 
     #[test]

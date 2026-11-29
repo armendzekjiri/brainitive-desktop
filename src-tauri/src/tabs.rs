@@ -758,7 +758,7 @@ pub fn restore(app: &AppHandle) {
 // the top bar's commands (capabilities/topbar.json)
 
 /// Every top-bar command accepts calls from the top bar's bundled page only.
-fn topbar(app: &AppHandle, webview: &Webview) -> Result<(), String> {
+pub(crate) fn topbar(app: &AppHandle, webview: &Webview) -> Result<(), String> {
     let url = webview.url().map_err(|_| "unknown caller".to_string())?;
     if links::is_local_caller(webview.label(), &url, TOPBAR, &shell::local_origins(app)) {
         Ok(())

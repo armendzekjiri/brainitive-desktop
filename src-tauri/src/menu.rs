@@ -28,6 +28,10 @@ pub enum MenuAction {
     Back,
     Forward,
     Reload,
+    /// Edit → Find… / Find Next / Find Previous (BRAI-467, `find.rs`)
+    Find,
+    FindNext,
+    FindPrevious,
     ZoomReset,
     ZoomIn,
     ZoomOut,
@@ -66,7 +70,7 @@ pub const TOPBAR_MENUS: [(&str, &str); 6] = [
 ];
 
 impl MenuAction {
-    pub const ALL: [MenuAction; 32] = [
+    pub const ALL: [MenuAction; 35] = [
         Self::Settings,
         Self::NewIssue,
         Self::NewDoc,
@@ -82,6 +86,9 @@ impl MenuAction {
         Self::Back,
         Self::Forward,
         Self::Reload,
+        Self::Find,
+        Self::FindNext,
+        Self::FindPrevious,
         Self::ZoomReset,
         Self::ZoomIn,
         Self::ZoomOut,
@@ -118,6 +125,9 @@ impl MenuAction {
             Self::Back => "back",
             Self::Forward => "forward",
             Self::Reload => "reload",
+            Self::Find => "find",
+            Self::FindNext => "find-next",
+            Self::FindPrevious => "find-previous",
             Self::ZoomReset => "zoom-reset",
             Self::ZoomIn => "zoom-in",
             Self::ZoomOut => "zoom-out",
@@ -157,6 +167,9 @@ impl MenuAction {
             Self::Back => "CmdOrCtrl+[",
             Self::Forward => "CmdOrCtrl+]",
             Self::Reload => "CmdOrCtrl+R",
+            Self::Find => "CmdOrCtrl+F",
+            Self::FindNext => "CmdOrCtrl+G",
+            Self::FindPrevious => "CmdOrCtrl+Shift+G",
             Self::ZoomReset => "CmdOrCtrl+0",
             Self::ZoomIn => "CmdOrCtrl+=",
             Self::ZoomOut => "CmdOrCtrl+-",
@@ -283,6 +296,10 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
             &PredefinedMenuItem::copy(app, None)?,
             &PredefinedMenuItem::paste(app, None)?,
             &PredefinedMenuItem::select_all(app, None)?,
+            &sep()?,
+            &item(app, MenuAction::Find, "Find…")?,
+            &item(app, MenuAction::FindNext, "Find Next")?,
+            &item(app, MenuAction::FindPrevious, "Find Previous")?,
         ],
     )?;
     menu.append(&edit)?;
@@ -657,6 +674,9 @@ pub fn on_menu_event(app: &AppHandle, id: &str) {
                 let _ = w.reload();
             }
         }
+        MenuAction::Find => crate::find::show(app),
+        MenuAction::FindNext => crate::find::repeat(app, false),
+        MenuAction::FindPrevious => crate::find::repeat(app, true),
         MenuAction::ZoomReset => shell::zoom(app, 0),
         MenuAction::ZoomIn => shell::zoom(app, 1),
         MenuAction::ZoomOut => shell::zoom(app, -1),

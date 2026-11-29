@@ -31,9 +31,11 @@ fn main() {
         "topbar_nav",
         "topbar_menu",
         "topbar_window",
+        "topbar_find",
         "brainitive_notify",
         "brainitive_set_badge",
         "brainitive_open_external",
+        "brainitive_quick_look",
         "brainitive_sign_out",
         // the Settings window (capabilities/settings.json)
         "settings_get",

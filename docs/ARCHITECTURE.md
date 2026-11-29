@@ -466,6 +466,42 @@ Done / the shortcut again).
   fallback); `GGML_NATIVE=OFF` (`src-tauri/.cargo/config.toml`) keeps release builds portable
   (Apple Silicon baseline M1; x86-64 AVX2 + FMA + F16C).
 
+## Find in page (BRAI-467)
+
+Edit → Find… / Find Next / Find Previous (`MenuAction::Find*`, ⌘F / ⌘G / ⇧⌘G) → `find.rs`.
+`find::show` focuses the top bar and emits `topbar://find` (`null`) so it shows its find field
+(`topbar.html` `#find`, `topbar.ts`); the field calls `topbar_find {action: find|close, query,
+backwards}` (caller check `topbar(&app, &webview)?`, capability `allow-topbar-find`). Queries are
+cleaned (`clean_query`: no control characters, ≤ 200) and kept in memory for ⌘G. macOS:
+`WKWebView findString:withConfiguration:completionHandler:` (public, macOS 11+) through
+`with_webview` + objc2 / block2; the result (`matchFound`) comes back through a oneshot channel
+(3 s timeout) and the field shows "Not found". Windows / Linux: `window.find(json, …)` via `eval`
+(no result). The private `_findString…` / `_usePlatformFindUI` SPI is deliberately not used.
+
+## Quick Look (macOS, BRAI-467)
+
+The web app's "Preview" on a file (issue attachments, bookmark files; `desktop.quickLook` in the app
+repo) calls the bridge command `brainitive_quick_look {url, name?}` (`bridge.rs`: current-server
+check, own rate limit 20 / min) → `quicklook.rs`: `file_url` (exact current origin), `preview_name`
+(`downloads::clean_name`), fetch with `Webview::cookies_for_url` as the Cookie header (reqwest,
+`api::redirect_refusal` for redirects, ≤ `MAX_BYTES` 200 MB) → `<app cache>/quicklook/<id>/<name>`
+(`private_fs`, `mark_downloaded`) → main thread: `QLPreviewPanel sharedPreviewPanel` with a
+`BrainitiveQuickLookSource` data source (objc2 `define_class!`: one NSURL item; kept alive in a
+thread-local because the panel's `dataSource` is weak), `makeKeyAndOrderFront`. The panel is
+shown without a responder taking "preview panel control" (probed on macOS 27.2: no warning, the
+item shows). Windows / Linux answer `false`: the web app opens its own viewer.
+
+## Glass sidebar (macOS, BRAI-467)
+
+The main window is `transparent` with `Effect::Sidebar` (`FollowsWindowActiveState`,
+`shell::glass_effects`); tab webviews are `transparent` and paint nothing before their page
+(`page_color` = clear on macOS). The webview user agent carries ` BrainitiveGlass/1` before the
+` BrainitiveDesktop/<v>` mark (`GLASS_UA_MARK`); the web app (`lib/desktop.ts` `markDesktopMode`,
+app repo) then adds `html.desktop-glass` and makes its page + `[data-sidebar="sidebar"]`
+transparent — only on pages with the app sidebar and only while the web theme matches
+`prefers-color-scheme`, so text never sits on glass of the other appearance. The top bar stays
+opaque. A server without desktop mode simply paints over the glass.
+
 ## Title bars (macOS 26)
 
 Tauri's default macOS title-bar style (`Visible`) adds `NSWindowStyleMask::FullSizeContentView`, so
