@@ -5,6 +5,17 @@ server with the App API v1 (Brainitive v1.49.0 or later).
 
 ## [Unreleased]
 
+### Feels native (BRAI-467)
+
+- **Find in page**: Edit → **Find…** (⌘F / Ctrl+F) shows a find field in the top bar; Enter /
+  ⇧Enter go to the next / previous match, **⌘G / ⇧⌘G** repeat the last search, Esc closes it.
+  macOS says "Not found" when there is no match.
+- **Glass sidebar (macOS)**: the window shows the system's sidebar material behind the web app's
+  sidebar, like Finder. Needs a Brainitive server with desktop mode (the web app's sidebar turns
+  transparent only while its theme matches the system appearance).
+- Fixed: on macOS the traffic lights covered the logo and the first tab (the bar's macOS layout
+  never applied).
+
 ## [1.0.0] - 2026-11-03
 
 The first stable release of Brainitive Desktop for macOS, Windows and Linux.

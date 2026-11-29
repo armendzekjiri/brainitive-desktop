@@ -466,6 +466,29 @@ Done / the shortcut again).
   fallback); `GGML_NATIVE=OFF` (`src-tauri/.cargo/config.toml`) keeps release builds portable
   (Apple Silicon baseline M1; x86-64 AVX2 + FMA + F16C).
 
+## Find in page (BRAI-467)
+
+Edit → Find… / Find Next / Find Previous (`MenuAction::Find*`, ⌘F / ⌘G / ⇧⌘G) → `find.rs`.
+`find::show` focuses the top bar and emits `topbar://find` (`null`) so it shows its find field
+(`topbar.html` `#find`, `topbar.ts`); the field calls `topbar_find {action: find|close, query,
+backwards}` (caller check `topbar(&app, &webview)?`, capability `allow-topbar-find`). Queries are
+cleaned (`clean_query`: no control characters, ≤ 200) and kept in memory for ⌘G. macOS:
+`WKWebView findString:withConfiguration:completionHandler:` (public, macOS 11+) through
+`with_webview` + objc2 / block2; the result (`matchFound`) comes back through a oneshot channel
+(3 s timeout) and the field shows "Not found". Windows / Linux: `window.find(json, …)` via `eval`
+(no result). The private `_findString…` / `_usePlatformFindUI` SPI is deliberately not used.
+
+## Glass sidebar (macOS, BRAI-467)
+
+The main window is `transparent` with `Effect::Sidebar` (`FollowsWindowActiveState`,
+`shell::glass_effects`); tab webviews are `transparent` and paint nothing before their page
+(`page_color` = clear on macOS). The webview user agent carries ` BrainitiveGlass/1` before the
+` BrainitiveDesktop/<v>` mark (`GLASS_UA_MARK`); the web app (`lib/desktop.ts` `markDesktopMode`,
+app repo) then adds `html.desktop-glass` and makes its page + `[data-sidebar="sidebar"]`
+transparent — only on pages with the app sidebar and only while the web theme matches
+`prefers-color-scheme`, so text never sits on glass of the other appearance. The top bar stays
+opaque. A server without desktop mode simply paints over the glass.
+
 ## Title bars (macOS 26)
 
 Tauri's default macOS title-bar style (`Visible`) adds `NSWindowStyleMask::FullSizeContentView`, so
