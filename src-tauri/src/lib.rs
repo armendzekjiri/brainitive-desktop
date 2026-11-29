@@ -305,13 +305,9 @@ pub fn run() {
         }
         RunEvent::WindowEvent {
             label,
-            event: WindowEvent::Focused(focused),
+            event: WindowEvent::Focused(false),
             ..
-        } => {
-            if !focused {
-                popup::on_focus_lost(app, &label);
-            }
-        }
+        } => popup::on_focus_lost(app, &label),
         // the top bar and the tabs follow the window's size; the bar shows maximize / restore
         RunEvent::WindowEvent {
             label,
