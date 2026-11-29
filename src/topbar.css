@@ -95,7 +95,7 @@ svg {
     padding-left: 8px;
 }
 
-.mac .titlebar {
+.macos .titlebar {
     padding-left: 80px; /* the traffic lights */
 }
 
@@ -108,7 +108,7 @@ svg {
     pointer-events: none;
 }
 
-.mac .logo {
+.macos .logo {
     display: none;
 }
 
@@ -382,8 +382,8 @@ svg {
     display: inline-flex;
 }
 
-.mac .menus,
-.mac .menu-all {
+.macos .menus,
+.macos .menu-all {
     display: none;
 }
 
@@ -400,7 +400,7 @@ svg {
     background: var(--divider);
 }
 
-.mac .sep {
+.macos .sep {
     display: none;
 }
 
