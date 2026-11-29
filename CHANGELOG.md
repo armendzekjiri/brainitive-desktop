@@ -5,6 +5,11 @@ server with the App API v1 (Brainitive v1.49.0 or later).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-29
+
+The glass sidebar, desktop mode and Quick Look need a Brainitive server on v1.54.0 or later; on
+older servers the app works as before.
+
 ### Feels native (BRAI-467)
 
 - **Find in page**: Edit → **Find…** (⌘F / Ctrl+F) shows a find field in the top bar; Enter /
