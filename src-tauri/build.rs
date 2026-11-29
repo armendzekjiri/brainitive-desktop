@@ -31,6 +31,7 @@ fn main() {
         "topbar_nav",
         "topbar_menu",
         "topbar_window",
+        "topbar_find",
         "brainitive_notify",
         "brainitive_set_badge",
         "brainitive_open_external",

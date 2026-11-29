@@ -301,6 +301,67 @@ $('new-tab').addEventListener('click', () => invoke('topbar_new_tab').catch(repo
 $('server').addEventListener('click', () => openMenu('servers', $('server')));
 $('menu-all').addEventListener('click', () => openMenu('all', $('menu-all')));
 
+// --- find in page (BRAI-467, find.rs): Edit → Find… / ⌘F shows the field -------------------
+
+const findBox = $('find');
+const findInput = $<HTMLInputElement>('find-input');
+const findStatus = $('find-status');
+let findTimer: number | undefined;
+
+function showFindResult(found: boolean | null) {
+    findBox.classList.toggle('not-found', found === false);
+    findStatus.textContent = found === false ? 'Not found' : '';
+}
+
+function openFind() {
+    findBox.hidden = false;
+    findInput.focus();
+    findInput.select();
+}
+
+function closeFind() {
+    window.clearTimeout(findTimer);
+    findBox.hidden = true;
+    showFindResult(null);
+    invoke('topbar_find', { action: 'close' }).catch(report);
+}
+
+function runFind(backwards: boolean) {
+    window.clearTimeout(findTimer);
+    const query = findInput.value;
+    if (!query) {
+        showFindResult(null);
+        return;
+    }
+    invoke<boolean | null>('topbar_find', { action: 'find', query, backwards })
+        .then((found) => showFindResult(found ?? null))
+        .catch(report);
+}
+
+findInput.addEventListener('input', () => {
+    window.clearTimeout(findTimer);
+    findTimer = window.setTimeout(() => runFind(false), 250);
+});
+findInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        runFind(e.shiftKey);
+    } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeFind();
+    }
+});
+for (const b of Array.from(document.querySelectorAll<HTMLElement>('[data-find]'))) {
+    b.addEventListener('click', () => {
+        if (b.dataset.find === 'close') closeFind();
+        else runFind(b.dataset.find === 'previous');
+    });
+}
+void listen<boolean | null>('topbar://find', (e) => {
+    if (e.payload === null) openFind();
+    else showFindResult(e.payload);
+});
+
 window.addEventListener('resize', fit);
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 

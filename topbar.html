@@ -58,6 +58,21 @@
 
       <div class="grow"></div>
 
+      <div id="find" class="find" role="search" hidden>
+        <svg class="find-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+        <input id="find-input" type="text" placeholder="Find in page" aria-label="Find in page" spellcheck="false" autocomplete="off" />
+        <span id="find-status" class="find-status" role="status" aria-live="polite"></span>
+        <button class="icon-btn" data-find="previous" type="button" title="Previous (Shift+Enter)" aria-label="Previous match">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10 8 5.5l4.5 4.5" /></svg>
+        </button>
+        <button class="icon-btn" data-find="next" type="button" title="Next (Enter)" aria-label="Next match">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg>
+        </button>
+        <button class="icon-btn" data-find="close" type="button" title="Done (Esc)" aria-label="Close find">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
+        </button>
+      </div>
+
       <button id="server" class="server" type="button" title="Switch server" aria-haspopup="menu" hidden>
         <span id="server-dot" class="dot" aria-hidden="true"></span>
         <span id="server-name" class="server-name"></span>

@@ -515,3 +515,55 @@ svg {
         animation: none;
     }
 }
+
+/* --- find in page (BRAI-467) --------------------------------------------------------------- */
+
+.find {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+    margin-right: 6px;
+    padding-left: 8px;
+    border: 1px solid var(--divider);
+    border-radius: 6px;
+    background: var(--backdrop);
+}
+
+.find:focus-within {
+    border-color: var(--accent);
+}
+
+.find.not-found {
+    border-color: var(--close-hover);
+}
+
+.find-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--faint);
+}
+
+.find input {
+    width: 180px;
+    min-width: 0;
+    height: 24px;
+    padding: 0 4px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+}
+
+.find-status {
+    font-size: 11px;
+    color: var(--close-hover);
+    white-space: nowrap;
+}
+
+.find .icon-btn {
+    width: 24px;
+    height: 24px;
+}

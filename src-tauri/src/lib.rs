@@ -9,6 +9,7 @@ pub mod capture;
 pub mod commands;
 pub mod diagnostics;
 pub mod downloads;
+pub mod find;
 pub mod flows;
 pub mod hotkeys;
 pub mod keys;
@@ -198,6 +199,7 @@ pub fn run() {
             tabs::topbar_new_tab,
             tabs::topbar_move,
             tabs::topbar_nav,
+            find::topbar_find,
             tabs::topbar_menu,
             tabs::topbar_window,
         ])
